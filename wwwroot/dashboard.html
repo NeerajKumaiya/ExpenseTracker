@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Spendly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">₹</span>
+      <span class="brand-name">Spendly</span>
+    </div>
+
+    <div class="user-info">
+      <div class="user-avatar" id="userAvatar">U</div>
+      <div>
+        <div class="user-email" id="userEmail">user@email.com</div>
+        <div class="user-role">Personal</div>
+      </div>
+    </div>
+
+    <div class="total-card">
+      <p class="total-label">Total Spent</p>
+      <h2 class="total-amount">₹ <span id="totalAmount">0</span></h2>
+    </div>
+
+    <div class="chart-wrap">
+      <p class="section-title">By Category</p>
+      <canvas id="expenseChart"></canvas>
+      <div id="chartLegend" class="chart-legend"></div>
+    </div>
+
+    <div class="month-filter">
+      <p class="section-title">Filter Month</p>
+      <input type="month" id="monthFilter" onchange="filterByMonth()" />
+      <button class="btn-clear-filter" onclick="clearFilter()">Show All</button>
+    </div>
+
+    <button class="btn-logout" onclick="logout()">⎋ Sign Out</button>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <h1 class="page-title">My Expenses</h1>
+      <button class="btn-add-trigger" onclick="toggleForm()">+ Add Expense</button>
+    </header>
+
+    <!-- Add Expense Form -->
+    <div class="form-panel" id="formPanel">
+      <div class="form-grid">
+        <div class="field">
+          <label>Amount (₹)</label>
+          <input id="amount" type="number" placeholder="e.g. 500" />
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <input id="category" placeholder="e.g. Food" list="cat-list"/>
+          <datalist id="cat-list">
+            <option value="Food">
+            <option value="Transport">
+            <option value="Shopping">
+            <option value="Entertainment">
+            <option value="Health">
+            <option value="Utilities">
+            <option value="Education">
+            <option value="Other">
+          </datalist>
+        </div>
+        <div class="field">
+          <label>Note</label>
+          <input id="note" placeholder="Optional note" />
+        </div>
+        <div class="field">
+          <label>Date & Time</label>
+          <input id="date" type="datetime-local" />
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn-save" onclick="addExpense()">Save Expense</button>
+        <span id="formMsg" style="font-size:13px;color:var(--green);display:none">✓ Saved!</span>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+      <div class="table-header">
+        <h2>All Expenses</h2>
+        <span id="expenseCount" class="count-badge">0 entries</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Amount</th>
+              <th>Category</th>
+              <th>Note</th>
+              <th>Date</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="expenseTable"></tbody>
+        </table>
+        <div id="emptyState" class="empty-state">
+          <span>🧾</span>
+          <p>No expenses yet. Add your first one!</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

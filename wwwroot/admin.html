@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Spendly — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .admin-main { padding: 32px; overflow-y: auto; }
+    .admin-topbar {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 28px;
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .stat-cards {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 16px; margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .stat-card .stat-label {
+      font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.8px; color: var(--muted); margin-bottom: 8px;
+    }
+    .stat-card .stat-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px; font-weight: 800;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      font-family: 'Syne', sans-serif;
+      font-size: 15px; font-weight: 700;
+    }
+    .panel-body { padding: 22px; }
+    .add-form .field { margin-bottom: 14px; }
+    .add-form .field label {
+      display: block; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .add-form .field input,
+    .add-form .field select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 11px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    .add-form .field select option { background: var(--surface2); }
+    .add-form .field input:focus,
+    .add-form .field select:focus { outline: none; border-color: var(--accent); }
+    .add-form .field input::placeholder { color: var(--muted); }
+    .form-msg {
+      font-size: 13px; margin-top: 12px;
+      min-height: 20px;
+    }
+    .form-msg.success { color: var(--green); }
+    .form-msg.error   { color: #ff6584; }
+
+    /* Users table inside panel */
+    .users-table { width: 100%; border-collapse: collapse; }
+    .users-table th {
+      background: var(--surface2);
+      padding: 11px 16px; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.8px;
+      color: var(--muted); font-weight: 500; text-align: left;
+    }
+    .users-table td {
+      padding: 12px 16px; font-size: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .users-table tr:last-child td { border-bottom: none; }
+    .users-table tr:hover td { background: var(--surface2); }
+    .role-badge {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 20px; font-size: 12px; font-weight: 500;
+    }
+    .role-badge.admin {
+      background: rgba(108,99,255,0.15); color: var(--accent);
+      border: 1px solid rgba(108,99,255,0.25);
+    }
+    .role-badge.user {
+      background: rgba(67,233,123,0.1); color: var(--green);
+      border: 1px solid rgba(67,233,123,0.2);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-icon">₹</span>
+      <span class="brand-name">Spendly</span>
+    </div>
+
+    <div class="user-info">
+      <div class="user-avatar" id="userAvatar">A</div>
+      <div>
+        <div class="user-email" id="userEmail">admin</div>
+        <div class="user-role" style="color:var(--accent)">Administrator</div>
+      </div>
+    </div>
+
+    <nav class="admin-nav">
+      <a href="admin.html" class="nav-item active">👥 Manage Users</a>
+      <a href="dashboard.html" class="nav-item">💸 My Expenses</a>
+    </nav>
+
+    <button class="btn-logout" onclick="logout()">⎋ Sign Out</button>
+  </aside>
+
+  <!-- Main -->
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h1 class="page-title">Admin Panel</h1>
+    </div>
+
+    <!-- Stats -->
+    <div class="stat-cards">
+      <div class="stat-card">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-val" id="statTotal">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Regular Users</div>
+        <div class="stat-val" id="statUsers">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Admins</div>
+        <div class="stat-val" id="statAdmins">—</div>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <!-- Add User -->
+      <div class="panel">
+        <div class="panel-head">➕ Add New User</div>
+        <div class="panel-body">
+          <div class="add-form">
+            <div class="field">
+              <label>Email</label>
+              <input id="newEmail" type="email" placeholder="user@example.com" />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input id="newPassword" type="password" placeholder="Min 6 characters" />
+            </div>
+            <div class="field">
+              <label>Role</label>
+              <select id="newRole">
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <button class="btn-save" onclick="createUser()" style="width:100%">Create User</button>
+            <div class="form-msg" id="createMsg"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- User List -->
+      <div class="panel">
+        <div class="panel-head">👥 All Users</div>
+        <div class="table-scroll" style="max-height:320px">
+          <table class="users-table">
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Joined</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="usersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const BASE = 'http://localhost:5112/api';
+
+  // Auth guard
+  const token = localStorage.getItem('token');
+  const role  = localStorage.getItem('role');
+  if (!token || role !== 'admin') window.location.href = 'login.html';
+
+  // Set user info
+  const email = localStorage.getItem('email') || 'admin';
+  document.getElementById('userEmail').textContent = email;
+  document.getElementById('userAvatar').textContent = email[0].toUpperCase();
+
+  function authHeaders() {
+    return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = 'login.html';
+  }
+
+  async function loadUsers() {
+    const res = await fetch(`${BASE}/auth/users`, { headers: authHeaders() });
+    const users = await res.json();
+
+    document.getElementById('statTotal').textContent = users.length;
+    document.getElementById('statUsers').textContent = users.filter(u => u.role === 'user').length;
+    document.getElementById('statAdmins').textContent = users.filter(u => u.role === 'admin').length;
+
+    const tbody = document.getElementById('usersTable');
+    tbody.innerHTML = users.map(u => `
+      <tr>
+        <td>${u.email}</td>
+        <td><span class="role-badge ${u.role}">${u.role}</span></td>
+        <td style="color:var(--muted)">${new Date(u.createdAt).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</td>
+        <td>
+          ${u.email !== email ? `<button class="btn-delete" onclick="deleteUser(${u.id},'${u.email}')">✕</button>` : '<span style="color:var(--muted);font-size:12px">You</span>'}
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function createUser() {
+    const newEmail    = document.getElementById('newEmail').value.trim();
+    const newPassword = document.getElementById('newPassword').value;
+    const newRole     = document.getElementById('newRole').value;
+    const msg         = document.getElementById('createMsg');
+
+    if (!newEmail || !newPassword) {
+      showMsg('createMsg', 'error', 'Email and password required'); return;
+    }
+    if (newPassword.length < 6) {
+      showMsg('createMsg', 'error', 'Password must be at least 6 characters'); return;
+    }
+
+    const res = await fetch(`${BASE}/auth/create-user`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ email: newEmail, password: newPassword, role: newRole })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      showMsg('createMsg', 'success', `✓ User ${newEmail} created`);
+      document.getElementById('newEmail').value = '';
+      document.getElementById('newPassword').value = '';
+      loadUsers();
+    } else {
+      showMsg('createMsg', 'error', data.message || 'Failed to create user');
+    }
+  }
+
+  async function deleteUser(id, userEmail) {
+    if (!confirm(`Delete user ${userEmail}? This cannot be undone.`)) return;
+    const res = await fetch(`${BASE}/auth/users/${id}`, {
+      method: 'DELETE', headers: authHeaders()
+    });
+    if (res.ok) loadUsers();
+  }
+
+  function showMsg(id, type, text) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = `form-msg ${type}`;
+    setTimeout(() => { el.textContent = ''; el.className = 'form-msg'; }, 4000);
+  }
+
+  loadUsers();
+</script>
+</body>
+</html>
