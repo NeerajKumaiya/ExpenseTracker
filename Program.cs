@@ -45,6 +45,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+app.Urls.Add($"http://0.0.0.0:{port}");
 app.UseDefaultFiles();  // looks for index.html automatically
 app.UseStaticFiles();
 app.UseCors("AllowAll");
